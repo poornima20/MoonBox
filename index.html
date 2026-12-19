@@ -177,8 +177,32 @@
           </section>
 
           <div class="workspace-divider" id="workspaceDivider">
-            <button type="button">
+            <!-- Desktop only -->
+            <button
+              type="button"
+              class="desktop-divider-handle"
+              aria-label="Resize panels"
+            >
               <i data-lucide="chevrons-left-right"></i>
+            </button>
+
+            <!-- Mobile only -->
+            <button
+              type="button"
+              class="mobile-divider-button"
+              id="hideTagsButton"
+              aria-label="Hide Tags"
+            >
+              <i data-lucide="chevron-left"></i>
+            </button>
+
+            <button
+              type="button"
+              class="mobile-divider-button"
+              id="hideLibraryButton"
+              aria-label="Hide Library"
+            >
+              <i data-lucide="chevron-right"></i>
             </button>
           </div>
 

@@ -646,3 +646,252 @@ body.workspace-resizing * {
 body.widget-open {
   overflow: hidden;
 }
+
+/* ======================================================
+   DIVIDER — DESKTOP DEFAULT
+====================================================== */
+
+.music-workspace {
+  --tags-width: 50%;
+
+  grid-template-columns:
+    minmax(0, var(--tags-width))
+    8px
+    minmax(0, 1fr);
+}
+
+/* ======================================================
+   DIVIDER BUTTON VISIBILITY
+====================================================== */
+
+/* Desktop: show only the desktop handle */
+.workspace-divider .desktop-divider-handle {
+  display: flex;
+}
+
+.workspace-divider .mobile-divider-button {
+  display: none;
+}
+
+/* Mobile: show only the mobile arrows */
+@media (max-width: 768px) {
+  .workspace-divider .desktop-divider-handle {
+    display: none !important;
+  }
+
+  .workspace-divider .mobile-divider-button {
+    display: flex;
+  }
+}
+
+/* ======================================================
+   MOBILE DIVIDER ARROWS
+====================================================== */
+
+@media (max-width: 768px) {
+  .workspace-divider .mobile-divider-button {
+    position: absolute;
+    top: 50%;
+
+    width: 34px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #101010;
+    color: #ececec;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    cursor: pointer;
+    z-index: 30;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  /* CENTER: Two separate buttons */
+
+  .music-workspace:not(.mobile-tags-hidden):not(.mobile-library-hidden)
+    #hideTagsButton {
+    left: calc(50% - 6px);
+    transform: translate(-100%, -50%);
+  }
+
+  .music-workspace:not(.mobile-tags-hidden):not(.mobile-library-hidden)
+    #hideLibraryButton {
+    left: calc(50% + 6px);
+    transform: translate(0, -50%);
+  }
+
+  /* TAGS HIDDEN: Right arrow centred on divider */
+
+  .music-workspace.mobile-tags-hidden #hideLibraryButton {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* LIBRARY HIDDEN: Left arrow centred on divider */
+
+  .music-workspace.mobile-library-hidden #hideTagsButton {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Icon sizing */
+
+  .workspace-divider .mobile-divider-button svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.8;
+  }
+
+  /* Respect hidden state */
+
+  .workspace-divider .mobile-divider-button[hidden] {
+    display: none !important;
+  }
+}
+
+/* ======================================================
+   MOBILE DIVIDER
+====================================================== */
+
+@media (max-width: 768px) {
+  /* DEFAULT: BOTH PANELS — CENTRE */
+  .music-workspace {
+    grid-template-columns:
+      minmax(0, 1fr)
+      8px
+      minmax(0, 1fr) !important;
+  }
+
+  /* TAGS HIDDEN — DIVIDER MOVES LEFT */
+  .music-workspace.mobile-tags-hidden {
+    grid-template-columns:
+      0px
+      8px
+      minmax(0, 1fr) !important;
+  }
+
+  .music-workspace.mobile-tags-hidden .tag-screen {
+    visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* LIBRARY HIDDEN — DIVIDER MOVES RIGHT */
+  .music-workspace.mobile-library-hidden {
+    grid-template-columns:
+      minmax(0, 1fr)
+      8px
+      0px !important;
+  }
+
+  .music-workspace.mobile-library-hidden .library-screen {
+    visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* Divider stays inside its grid column */
+  .workspace-divider {
+    position: relative;
+    width: 8px;
+    min-width: 8px;
+    overflow: visible;
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .workspace-divider::before {
+    display: block;
+  }
+
+  /* Desktop handle is never shown on mobile */
+  .workspace-divider .desktop-divider-handle {
+    display: none !important;
+  }
+
+  /* Mobile arrows */
+  .workspace-divider .mobile-divider-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 34px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #101010;
+    color: #ececec;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    cursor: pointer;
+    z-index: 30;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  .workspace-divider .mobile-divider-button svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .workspace-divider .mobile-divider-button[hidden] {
+    display: none !important;
+  }
+}
+
+/* ======================================================
+   RESPONSIVE MOBILE DIVIDER BUTTONS
+====================================================== */
+
+@media (max-width: 768px) {
+  .workspace-divider {
+    --arrow-width: clamp(28px, 7vw, 34px);
+    --arrow-height: clamp(36px, 9vw, 48px);
+    --arrow-gap: clamp(3px, 1vw, 6px);
+    --arrow-icon: clamp(13px, 3.8vw, 18px);
+  }
+
+  .workspace-divider .mobile-divider-button {
+    width: var(--arrow-width) !important;
+    min-width: 0;
+    height: var(--arrow-height) !important;
+    padding: 0;
+
+    border-radius: clamp(8px, 2.5vw, 12px);
+  }
+
+  /* Two buttons in centre position */
+
+  .music-workspace:not(.mobile-tags-hidden):not(.mobile-library-hidden)
+    #hideTagsButton {
+    left: calc(50% - var(--arrow-gap));
+  }
+
+  .music-workspace:not(.mobile-tags-hidden):not(.mobile-library-hidden)
+    #hideLibraryButton {
+    left: calc(50% + var(--arrow-gap));
+  }
+
+  /* Single button when one panel is hidden */
+
+  .music-workspace.mobile-tags-hidden #hideLibraryButton,
+  .music-workspace.mobile-library-hidden #hideTagsButton {
+    left: 50%;
+  }
+
+  .workspace-divider .mobile-divider-button svg {
+    width: var(--arrow-icon);
+    height: var(--arrow-icon);
+  }
+}

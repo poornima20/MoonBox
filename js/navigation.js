@@ -23,12 +23,115 @@ document.addEventListener("DOMContentLoaded", () => {
   const libraryPanel = document.querySelector(".library-screen");
 
   /* ======================================================
-      WIDGET / VISUALIZER
+   AUTOMATIC TAG LAYOUT DETECTION
 ====================================================== */
+
+  function updateTagCompactLayout() {
+    if (!tagPanel) return;
+
+    const tagWidth = tagPanel.getBoundingClientRect().width;
+
+    tagPanel.classList.toggle("narrow-tags", tagWidth < 400);
+
+    tagPanel.classList.toggle("compact-tags", tagWidth <= 270);
+
+    tagPanel.classList.toggle("tiny-tags", tagWidth <= 210);
+
+    tagPanel.classList.toggle("ultra-tiny-tags", tagWidth <= 165);
+  }
+
+  /* Observe actual Tags panel width */
+
+  if (tagPanel && "ResizeObserver" in window) {
+    const tagResizeObserver = new ResizeObserver(() => {
+      updateTagCompactLayout();
+    });
+
+    tagResizeObserver.observe(tagPanel);
+  } else {
+    window.addEventListener("resize", updateTagCompactLayout);
+  }
+
+  /* Apply immediately */
+
+  updateTagCompactLayout();
+
+  /* ======================================================
+     MOBILE-ONLY DIVIDER NAVIGATION
+  ====================================================== */
+
+  const hideTagsButton = document.getElementById("hideTagsButton");
+  const hideLibraryButton = document.getElementById("hideLibraryButton");
+
+  let mobilePanelState = "center";
+
+  function updateMobileNavigation() {
+    if (!musicWorkspace) return;
+
+    // Always remove previous states first.
+    musicWorkspace.classList.remove(
+      "mobile-tags-hidden",
+      "mobile-library-hidden",
+    );
+
+    if (mobilePanelState === "tags-hidden") {
+      musicWorkspace.classList.add("mobile-tags-hidden");
+    }
+
+    if (mobilePanelState === "library-hidden") {
+      musicWorkspace.classList.add("mobile-library-hidden");
+    }
+
+    if (hideTagsButton) {
+      hideTagsButton.hidden = mobilePanelState === "tags-hidden";
+    }
+
+    if (hideLibraryButton) {
+      hideLibraryButton.hidden = mobilePanelState === "library-hidden";
+    }
+  }
+
+  // LEFT: Hide Tags. Restore from Library-only view.
+  hideTagsButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (window.innerWidth > 768) return;
+
+    mobilePanelState = mobilePanelState === "center" ? "tags-hidden" : "center";
+
+    updateMobileNavigation();
+  });
+
+  // RIGHT: Hide Library. Restore from Tags-only view.
+  hideLibraryButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (window.innerWidth > 768) return;
+
+    mobilePanelState =
+      mobilePanelState === "center" ? "library-hidden" : "center";
+
+    updateMobileNavigation();
+  });
+
+  // Reset to the centre whenever switching layouts.
+  function resetMobileNavigation() {
+    mobilePanelState = "center";
+    updateMobileNavigation();
+  }
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 768) {
+      resetMobileNavigation();
+    }
+  });
+
+  // IMPORTANT: Initial state must always be CENTER.
+  resetMobileNavigation();
 
   /* ======================================================
     WIDGET / VISUALIZER
-====================================================== */
+  ====================================================== */
 
   const openWidgetButton = document.getElementById("openWidget");
   const widgetOverlay = document.getElementById("widgetOverlay");
@@ -164,54 +267,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const workspaceRect = musicWorkspace.getBoundingClientRect();
-
-    const dividerWidth = divider.getBoundingClientRect().width || 8;
+    const dividerWidth = divider.offsetWidth || 8;
 
     const { tagMin, libraryMin } = getPanelMinimums();
 
-    /*
-      Total usable width after removing divider.
-    */
-
     const availableWidth = workspaceRect.width - dividerWidth;
-
-    /*
-      Maximum width Tags can have while
-      still leaving Library its minimum.
-    */
 
     const maxTagWidth = availableWidth - libraryMin;
 
-    /*
-      Mouse / pointer position relative
-      to the workspace.
-    */
-
     let newTagWidth = clientX - workspaceRect.left;
-
-    /*
-      Enforce minimum Tags width
-      and maximum Tags width.
-    */
 
     newTagWidth = Math.max(tagMin, Math.min(newTagWidth, maxTagWidth));
 
-    /*
-      Apply width through CSS variable.
-    */
-
     musicWorkspace.style.setProperty("--tags-width", `${newTagWidth}px`);
-    /*
-  Update Tags layout based on the actual
-  width of the Tags panel.
-*/
-    tagPanel.classList.toggle("narrow-tags", newTagWidth < 400);
-
-    tagPanel.classList.toggle("compact-tags", newTagWidth <= 270);
-
-    tagPanel.classList.toggle("tiny-tags", newTagWidth <= 210);
-
-    tagPanel.classList.toggle("ultra-tiny-tags", newTagWidth <= 165);
   }
 
   /* ======================================================
@@ -220,6 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (divider) {
     divider.addEventListener("pointerdown", (event) => {
+      if (window.innerWidth <= 768) return;
       /*
         Only allow primary mouse button.
       */
@@ -281,16 +350,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ======================================================
-        DEFAULT WIDTH
-  ====================================================== */
+   DEFAULT WIDTH
+====================================================== */
 
   if (musicWorkspace) {
-    const existingWidth = getComputedStyle(musicWorkspace)
-      .getPropertyValue("--tags-width")
-      .trim();
-
-    if (!existingWidth) {
-      musicWorkspace.style.setProperty("--tags-width", "50%");
-    }
+    musicWorkspace.style.setProperty("--tags-width", "50%");
   }
 });
