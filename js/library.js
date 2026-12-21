@@ -292,9 +292,19 @@ SONG TEMPLATE
 
       <div class="song-right">
 
-       <span class="song-duration">
-        ${formatSongDuration(song.duration)}
-      </span>
+        <button
+          type="button"
+          class="library-song-tag"
+          data-song-id="${song.id}"
+          aria-label="Add tags to ${escapeHtml(song.name || "song")}"
+          title="Add tags"
+        >
+          <i data-lucide="tag"></i>
+        </button>
+
+        <span class="song-duration">
+          ${formatSongDuration(song.duration)}
+        </span>
 
       </div>
 
@@ -302,6 +312,40 @@ SONG TEMPLATE
 
   `;
   }
+
+  /* ======================================================
+   OPEN PLAYER TAG PICKER FOR SELECTED LIBRARY SONG
+====================================================== */
+
+  songList.addEventListener("click", (event) => {
+    const tagButton = event.target.closest(".library-song-tag");
+
+    if (!tagButton) return;
+
+    // Prevent the song row from receiving this click.
+    event.preventDefault();
+    event.stopPropagation();
+
+    const songId = tagButton.dataset.songId;
+
+    if (!songId) return;
+
+    // Find the actual song in the master library.
+    const song = getAllSongs().find(
+      (item) => String(item.id) === String(songId),
+    );
+
+    if (!song) return;
+
+    // Request the existing Player tag picker for this song.
+    document.dispatchEvent(
+      new CustomEvent("moonbox:openTagPickerForSong", {
+        detail: {
+          song: song,
+        },
+      }),
+    );
+  });
 
   /* ======================================================
 Sort the Songs

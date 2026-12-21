@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const uploadLyricsButton = document.getElementById("uploadLyrics");
 
   const lyricsFile = document.getElementById("lyricsFile");
+  const playerTagPickerTitle = document.getElementById("playerTagPickerTitle");
 
   /* ==========================================================
    AUDIO ENGINE
@@ -92,6 +93,24 @@ document.addEventListener("DOMContentLoaded", () => {
 ========================================================== */
 
   let availablePlayerTags = [];
+
+  // Song currently being edited in the tag picker.
+  // null means use the currently playing song.
+  let tagTargetSong = null;
+
+  function getTagTargetSong() {
+    return tagTargetSong || songs[currentSong] || null;
+  }
+
+  function updatePlayerTagPickerTitle() {
+    const song = getTagTargetSong();
+
+    if (!playerTagPickerTitle) return;
+
+    const songName = song?.name || "Unknown Song";
+
+    playerTagPickerTitle.textContent = `Add Tag for "${songName}"`;
+  }
 
   const addPlayerTag = document.getElementById("addPlayerTag");
 
@@ -440,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderPlayerTagPicker() {
     if (!playerTagPickerList) return;
 
-    const song = songs[currentSong];
+    const song = getTagTargetSong();
 
     if (!song) return;
 
@@ -497,7 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
 ========================================================== */
 
   function togglePlayerSongTag(tagId) {
-    const song = songs[currentSong];
+    const song = getTagTargetSong();
 
     if (!song) return;
 
@@ -559,7 +578,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderPlayerTagPicker();
 
-    renderPlayerTags();
+    // Only refresh the Player's visible song tags
+    // when the edited song is actually the playing song.
+    if (
+      songs[currentSong] &&
+      String(songs[currentSong].id) === String(song.id)
+    ) {
+      renderPlayerTags();
+    }
 
     /* ========================================================
      TELL CLOUD
@@ -587,7 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
 ========================================================== */
 
   function updatePlayerTagSelectionCount() {
-    const song = songs[currentSong];
+    const song = getTagTargetSong();
 
     if (!playerTagSelectionCount) return;
 
@@ -625,15 +651,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   closePlayerTagPicker?.addEventListener("click", () => {
     playerTagPicker.classList.remove("open");
+    tagTargetSong = null;
   });
 
   donePlayerTagPicker?.addEventListener("click", () => {
     playerTagPicker.classList.remove("open");
+    tagTargetSong = null;
   });
 
   playerTagPicker?.addEventListener("click", (event) => {
     if (event.target === playerTagPicker) {
       playerTagPicker.classList.remove("open");
+      tagTargetSong = null;
     }
   });
 
@@ -1621,9 +1650,36 @@ document.addEventListener("DOMContentLoaded", () => {
    ADD TAG BUTTON
    Always opens the tag picker.
 ========================================================== */
+  /* ==========================================================
+   OPEN EXISTING TAG PICKER FOR A LIBRARY SONG
+========================================================== */
+
+  document.addEventListener("moonbox:openTagPickerForSong", (event) => {
+    const song = event.detail?.song;
+
+    if (!song || !song.id) return;
+
+    // Set the song that the picker should edit.
+    tagTargetSong = song;
+    updatePlayerTagPickerTitle();
+
+    if (playerTagSearch) {
+      playerTagSearch.value = "";
+    }
+
+    requestPlayerTags();
+    renderPlayerTagPicker();
+
+    playerTagPicker?.classList.add("open");
+
+    lucide.createIcons();
+  });
 
   if (addPlayerTag) {
     addPlayerTag.addEventListener("click", () => {
+      // Use the currently playing song, as before.
+      tagTargetSong = null;
+      updatePlayerTagPickerTitle();
       const playerScreen = document.getElementById("playerScreen");
 
       if (!playerScreen) return;
