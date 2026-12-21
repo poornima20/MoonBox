@@ -2108,3 +2108,27 @@
   width: 15px !important;
   height: 15px !important;
 }
+
+/* White icon when the Tags section is expanded */
+#playerScreen.tags-expanded .player-tags-toggle {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+#playerScreen.tags-expanded .player-tags-toggle svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+/* White icon when the YouTube section is expanded */
+#playerScreen.youtube-expanded .player-youtube-toggle {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+#playerScreen.youtube-expanded .player-youtube-toggle svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}

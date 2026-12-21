@@ -1717,11 +1717,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (isOpen) {
         playerScreen.classList.remove("tags-collapsed");
+        togglePlayerTags.classList.add("active");
 
         requestPlayerTags();
         renderPlayerTags();
       } else {
         playerScreen.classList.add("tags-collapsed");
+        togglePlayerTags.classList.remove("active");
       }
 
       togglePlayerTags.setAttribute("aria-expanded", String(isOpen));
@@ -2015,25 +2017,24 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Toggle YouTube panel
+      // Toggle YouTube panel
       const isOpen = playerScreen.classList.toggle("youtube-expanded");
 
       if (isOpen) {
         youtubePanelWrapper?.classList.add("youtube-active");
+        togglePlayerYouTube.classList.add("active");
 
         renderPlayerYouTube();
 
         togglePlayerYouTube.setAttribute("aria-expanded", "true");
-
         togglePlayerYouTube.setAttribute("aria-label", "Collapse YouTube");
-
         togglePlayerYouTube.setAttribute("title", "Hide YouTube");
       } else {
         youtubePanelWrapper?.classList.remove("youtube-active");
+        togglePlayerYouTube.classList.remove("active");
 
         togglePlayerYouTube.setAttribute("aria-expanded", "false");
-
         togglePlayerYouTube.setAttribute("aria-label", "Show YouTube video");
-
         togglePlayerYouTube.setAttribute("title", "Show YouTube video");
       }
 
