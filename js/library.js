@@ -46,6 +46,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let filterMode = "union";
   let sortMode = "alphabetical";
 
+  const CUSTOM_ORDER_STORAGE_KEY = "moonboxLibraryCustomOrder";
+
+  let customSongOrder = [];
+
+  try {
+    const savedOrder = localStorage.getItem(CUSTOM_ORDER_STORAGE_KEY);
+    customSongOrder = savedOrder ? JSON.parse(savedOrder) : [];
+  } catch {
+    customSongOrder = [];
+  }
+
   let playingSong = -1;
 
   let selectedTagIds = new Set();
@@ -302,9 +313,39 @@ SONG TEMPLATE
           <i data-lucide="tag"></i>
         </button>
 
-        <span class="song-duration">
-          ${formatSongDuration(song.duration)}
-        </span>
+        ${
+          sortMode === "custom"
+            ? `
+      <div class="library-reorder-controls">
+        <button
+          type="button"
+          class="library-reorder-button"
+          data-song-id="${song.id}"
+          data-direction="-1"
+          aria-label="Move ${escapeHtml(song.name)} up"
+          title="Move up"
+        >
+          <i data-lucide="chevron-up"></i>
+        </button>
+
+        <button
+          type="button"
+          class="library-reorder-button"
+          data-song-id="${song.id}"
+          data-direction="1"
+          aria-label="Move ${escapeHtml(song.name)} down"
+          title="Move down"
+        >
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+    `
+            : `
+      <span class="song-duration">
+        ${formatSongDuration(song.duration)}
+      </span>
+    `
+        }
 
       </div>
 
@@ -347,6 +388,70 @@ SONG TEMPLATE
     );
   });
 
+  function syncCustomSongOrder(songs) {
+    const existingIds = new Set(customSongOrder);
+
+    songs.forEach((song) => {
+      const id = String(song.id);
+
+      if (!existingIds.has(id)) {
+        customSongOrder.push(id);
+        existingIds.add(id);
+      }
+    });
+
+    // Remove songs that no longer exist
+    const currentIds = new Set(songs.map((song) => String(song.id)));
+
+    customSongOrder = customSongOrder.filter((id) => currentIds.has(id));
+
+    localStorage.setItem(
+      CUSTOM_ORDER_STORAGE_KEY,
+      JSON.stringify(customSongOrder),
+    );
+  }
+
+  function moveSongInCustomOrder(songId, direction) {
+    const visibleRows = [...songList.querySelectorAll(".library-song")];
+    const visibleIds = visibleRows.map((row) => row.dataset.songId);
+
+    const currentIndex = visibleIds.indexOf(String(songId));
+    const targetIndex = currentIndex + direction;
+
+    if (
+      currentIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= visibleIds.length
+    ) {
+      return;
+    }
+
+    const currentId = visibleIds[currentIndex];
+    const targetId = visibleIds[targetIndex];
+
+    const currentOrderIndex = customSongOrder.indexOf(currentId);
+    const targetOrderIndex = customSongOrder.indexOf(targetId);
+
+    if (currentOrderIndex < 0 || targetOrderIndex < 0) return;
+
+    // Move the selected song directly before or after its visible neighbour.
+    customSongOrder.splice(currentOrderIndex, 1);
+
+    const newTargetIndex = customSongOrder.indexOf(targetId);
+
+    customSongOrder.splice(
+      direction === -1 ? newTargetIndex : newTargetIndex + 1,
+      0,
+      currentId,
+    );
+
+    localStorage.setItem(
+      CUSTOM_ORDER_STORAGE_KEY,
+      JSON.stringify(customSongOrder),
+    );
+
+    renderSongs();
+  }
   /* ======================================================
 Sort the Songs
 ====================================================== */
@@ -362,6 +467,16 @@ Sort the Songs
       );
     }
 
+    if (sortMode === "custom") {
+      const orderMap = new Map(customSongOrder.map((id, index) => [id, index]));
+
+      sorted.sort(
+        (a, b) =>
+          (orderMap.get(String(a.id)) ?? Infinity) -
+          (orderMap.get(String(b.id)) ?? Infinity),
+      );
+    }
+
     return sorted;
   }
 
@@ -372,6 +487,7 @@ RENDER SONGS
   function renderSongs() {
     songList.innerHTML = "";
     const allSongs = getAllSongs();
+    syncCustomSongOrder(allSongs);
 
     /* ====================================================
  TAG DEFINITIONS
@@ -905,6 +1021,23 @@ RENDER SONGS
     ) {
       librarySortMenu.classList.remove("show");
     }
+  });
+  /* ======================================================
+  Library rerorder event listener for custom sort mode
+====================================================== */
+
+  songList.addEventListener("click", (event) => {
+    const reorderButton = event.target.closest(".library-reorder-button");
+
+    if (!reorderButton || sortMode !== "custom") return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const songId = reorderButton.dataset.songId;
+    const direction = Number(reorderButton.dataset.direction);
+
+    moveSongInCustomOrder(songId, direction);
   });
 
   /* ======================================================

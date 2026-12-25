@@ -2453,3 +2453,44 @@
     margin-right: 0;
   }
 }
+
+/* CUSTOM SONG ORDER */
+
+.library-reorder-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.library-reorder-button {
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+
+  background: transparent;
+  color: #999;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.library-reorder-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.library-reorder-button:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.library-reorder-button:active {
+  transform: scale(0.92);
+}
