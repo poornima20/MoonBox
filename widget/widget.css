@@ -747,18 +747,30 @@
 
   @media (max-width: 600px) {
     .selected-tag-card {
-      width: clamp(105px, 30%, 155px);
+      width: clamp(90px, 26%, 125px);
+      gap: 7px;
     }
 
     .selected-tag-icon {
-      width: 23px;
+      width: 18px;
+      height: 18px;
+    }
 
-      height: 23px;
+    .selected-tag-card h1 {
+      font-size: 12px;
+    }
+
+    .selected-tag-card p {
+      font-size: 9px;
+    }
+
+    .tag-selection-status {
+      font-size: 6px;
+      letter-spacing: 0.1em;
     }
 
     .tag-mode-navigation {
       gap: 14px;
-
       font-size: 11px;
     }
   }
