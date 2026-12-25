@@ -217,7 +217,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function requestPlayerTags() {
     let masterTags = [];
+    let tagMembership = {};
 
+    // Fetch master tag definitions from tag.js
     document.dispatchEvent(
       new CustomEvent("moonbox:requestTags", {
         detail: {
@@ -229,6 +231,46 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     availablePlayerTags = masterTags;
+
+    // Fetch saved song-to-tag memberships from tag.js
+    document.dispatchEvent(
+      new CustomEvent("moonbox:requestTagMembership", {
+        detail: {
+          setMembership: (membership) => {
+            tagMembership =
+              membership && typeof membership === "object" ? membership : {};
+          },
+        },
+      }),
+    );
+
+    // Restore saved tags for a song without removing its existing tags
+    function applySongMembership(song) {
+      if (!song?.name) return;
+
+      const songId = String(song.name)
+        .normalize("NFKC")
+        .trim()
+        .toLowerCase()
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+      const savedTags = tagMembership[songId];
+
+      if (!Array.isArray(savedTags)) return;
+
+      const existingTags = Array.isArray(song.tags) ? song.tags : [];
+
+      song.tags = [...new Set([...existingTags, ...savedTags.map(String)])];
+    }
+
+    // Restore tags for the currently playing song
+    applySongMembership(songs[currentSong]);
+
+    // Also restore tags for a song opened from the Library picker
+    applySongMembership(tagTargetSong);
+
     return availablePlayerTags;
   }
 
