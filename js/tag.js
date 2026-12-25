@@ -3015,6 +3015,16 @@ document.addEventListener("moonbox:requestTags", (event) => {
   }
 });
 
+document.addEventListener("moonbox:requestTagSelection", () => {
+  document.dispatchEvent(
+    new CustomEvent("moonbox:tagsChanged", {
+      detail: {
+        selectedTagIds: [...selectedTagIds],
+      },
+    }),
+  );
+});
+
 /* ==========================================================
    WIDGET → REQUEST REAL TAG STATE
 ========================================================== */

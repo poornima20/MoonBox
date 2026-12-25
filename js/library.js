@@ -384,31 +384,27 @@ RENDER SONGS
     const tagMap = new Map(availableTags.map((tag) => [String(tag.id), tag]));
 
     /* ====================================================
- SEARCH + TAG FILTER
-==================================================== */
+        SEARCH + TAG FILTER
+      ==================================================== */
 
     const filtered = allSongs.filter((song) => {
       /* -----------------------------------------------
        SEARCH
-    ----------------------------------------------- */
+      ----------------------------------------------- */
 
       const matchesSearch = song.name.toLowerCase().includes(searchText);
 
       /* ====================================================
-   TAG FILTER
-==================================================== */
-
-      /* ====================================================
-   TAG FILTER
-==================================================== */
+        TAG FILTER
+      ==================================================== */
 
       if (selectedTagIds.size === 0) {
-        return matchesSearch;
+        return false;
       }
 
       /* ====================================================
-   ALL IS A SPECIAL VIRTUAL TAG
-==================================================== */
+        ALL IS A SPECIAL VIRTUAL TAG
+      ==================================================== */
 
       const hasAll = selectedTagIds.has("all");
 
@@ -934,6 +930,9 @@ RENDER SONGS
 
     renderSongs();
   });
+
+  // Request the current selection from tag.js
+  document.dispatchEvent(new CustomEvent("moonbox:requestTagSelection"));
 
   document.addEventListener("moonbox:songTagsChanged", () => {
     renderTags();
