@@ -556,12 +556,6 @@
   white-space: nowrap !important;
 }
 
-#playerScreen .player-text-control:hover,
-#playerScreen .player-text-control.active {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-}
-
 /* Main play button. */
 #playerScreen #playPause,
 #playerScreen .play-main {
@@ -2131,4 +2125,63 @@
 #playerScreen.youtube-expanded .player-youtube-toggle svg {
   color: #fff !important;
   stroke: #fff !important;
+}
+
+/* ============================================================
+   DESKTOP PLAYER CONTROLS — REFINED SPACING
+   ============================================================ */
+
+@media (min-width: 769px) {
+  /* Spread out the complete control group */
+  #playerScreen .player-controls {
+    gap: 52px !important;
+  }
+
+  /* Give Play button extra breathing room */
+  #playerScreen #playPause,
+  #playerScreen .play-main {
+    margin: 0 14px !important;
+  }
+
+  /* Shuffle and Repeat */
+  #playerScreen .player-text-control {
+    min-width: 76px !important;
+    height: 36px !important;
+    padding: 0 8px !important;
+
+    font-size: 14px !important;
+    font-weight: 500 !important;
+
+    border-radius: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Remove hover circles from secondary controls */
+  #playerScreen .player-controls button:not(#playPause):not(.play-main):hover {
+    background: transparent !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
+
+  #playerScreen .player-text-control:hover {
+    background: transparent !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Remove hover circle from mobile playback controls */
+@media (max-width: 768px) {
+  #playerScreen .player-controls button:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #playerScreen .player-controls button:focus,
+  #playerScreen .player-controls button:focus-visible {
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
 }
