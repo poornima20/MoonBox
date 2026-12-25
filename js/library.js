@@ -57,6 +57,19 @@ document.addEventListener("DOMContentLoaded", () => {
     customSongOrder = [];
   }
 
+  const PLAY_COUNT_STORAGE_KEY = "moonboxSongPlayCounts";
+
+  let songPlayCounts = {};
+
+  try {
+    const savedCounts = localStorage.getItem(PLAY_COUNT_STORAGE_KEY);
+    songPlayCounts = savedCounts ? JSON.parse(savedCounts) : {};
+  } catch {
+    songPlayCounts = {};
+  }
+
+  let lastCountedSongId = null;
+
   let playingSong = -1;
 
   let selectedTagIds = new Set();
@@ -475,6 +488,24 @@ Sort the Songs
           (orderMap.get(String(a.id)) ?? Infinity) -
           (orderMap.get(String(b.id)) ?? Infinity),
       );
+    }
+
+    if (sortMode === "most-played") {
+      sorted.sort((a, b) => {
+        const countA = songPlayCounts[String(a.id)] || 0;
+        const countB = songPlayCounts[String(b.id)] || 0;
+
+        return countB - countA;
+      });
+    }
+
+    if (sortMode === "least-played") {
+      sorted.sort((a, b) => {
+        const countA = songPlayCounts[String(a.id)] || 0;
+        const countB = songPlayCounts[String(b.id)] || 0;
+
+        return countA - countB;
+      });
     }
 
     return sorted;
@@ -1048,6 +1079,21 @@ RENDER SONGS
     playingSongId = event.detail.songId || null;
 
     playerIsPlaying = event.detail.playing === true;
+
+    if (playerIsPlaying && playingSongId) {
+      if (lastCountedSongId !== String(playingSongId)) {
+        const id = String(playingSongId);
+
+        songPlayCounts[id] = (songPlayCounts[id] || 0) + 1;
+
+        localStorage.setItem(
+          PLAY_COUNT_STORAGE_KEY,
+          JSON.stringify(songPlayCounts),
+        );
+
+        lastCountedSongId = id;
+      }
+    }
 
     renderSongs();
   });
